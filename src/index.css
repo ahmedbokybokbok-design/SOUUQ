@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  background-color: #DDE5EE;
+  background-image: 
+    radial-gradient(at 15% 10%, rgba(199, 210, 254, 0.5) 0px, transparent 45%),
+    radial-gradient(at 85% 15%, rgba(186, 230, 253, 0.45) 0px, transparent 40%),
+    linear-gradient(180deg, #D5DDE6 0%, #DDE5EE 50%, #CAD4DF 100%);
+  background-repeat: no-repeat;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+#root {
+  max-width: 100%;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* 3D Modern Tactile Components & Shadows */
+.btn-3d-rose {
+  background: linear-gradient(180deg, #F43F5E 0%, #E11D48 60%, #BE123C 100%);
+  box-shadow: 0 4px 14px rgba(225, 29, 72, 0.38), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+  border-bottom: 2px solid #9F1239;
+  transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.btn-3d-rose:hover {
+  background: linear-gradient(180deg, #FB7185 0%, #E11D48 60%, #BE123C 100%);
+  box-shadow: 0 6px 18px rgba(225, 29, 72, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+}
+.btn-3d-rose:active {
+  transform: translateY(1.5px);
+  box-shadow: 0 2px 6px rgba(225, 29, 72, 0.3), inset 0 2px 3px rgba(0, 0, 0, 0.2);
+  border-bottom-width: 1px;
+}
+
+.btn-3d-purple {
+  background: linear-gradient(180deg, #9333EA 0%, #7E22CE 60%, #6B21A8 100%);
+  box-shadow: 0 4px 14px rgba(126, 34, 206, 0.38), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+  border-bottom: 2px solid #581C87;
+  transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.btn-3d-purple:hover {
+  background: linear-gradient(180deg, #A855F7 0%, #7E22CE 60%, #6B21A8 100%);
+  box-shadow: 0 6px 18px rgba(126, 34, 206, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+}
+.btn-3d-purple:active {
+  transform: translateY(1.5px);
+  box-shadow: 0 2px 6px rgba(126, 34, 206, 0.3), inset 0 2px 3px rgba(0, 0, 0, 0.2);
+  border-bottom-width: 1px;
+}
+
+.btn-3d-emerald {
+  background: linear-gradient(180deg, #10B981 0%, #059669 60%, #047857 100%);
+  box-shadow: 0 4px 14px rgba(5, 150, 105, 0.38), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+  border-bottom: 2px solid #065F46;
+  transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.btn-3d-emerald:hover {
+  background: linear-gradient(180deg, #34D399 0%, #059669 60%, #047857 100%);
+  box-shadow: 0 6px 18px rgba(5, 150, 105, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+}
+.btn-3d-emerald:active {
+  transform: translateY(1.5px);
+  box-shadow: 0 2px 6px rgba(5, 150, 105, 0.3), inset 0 2px 3px rgba(0, 0, 0, 0.2);
+  border-bottom-width: 1px;
+}
+
+.btn-3d-glass {
+  background: linear-gradient(180deg, #FFFFFF 0%, #F1F5F9 100%);
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08), inset 0 1px 1px rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  border-bottom: 2px solid #CBD5E1;
+  transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.btn-3d-glass:active {
+  transform: translateY(1.5px);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06), inset 0 1px 2px rgba(0, 0, 0, 0.08);
+  border-bottom-width: 1px;
+}
+
+.card-3d {
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(0, 0, 0, 0.02);
+  border: 1px solid rgba(226, 232, 240, 0.85);
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.card-3d:hover {
+  transform: translateY(-1.5px) translateZ(0);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+

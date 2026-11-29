@@ -1,0 +1,179 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isPlatformAdminEmail() {
+      return isAuthenticated()
+        && request.auth.token.email == 'ahmedbokybokbok@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    function isValidNonEmptyString(val, maxLen) {
+      return val is string && val.size() > 0 && val.size() <= maxLen;
+    }
+
+    function validUserSchema(data) {
+      return isValidNonEmptyString(data.name, 120)
+        && data.phone is string && data.phone.size() <= 30
+        && (data.phone.size() > 0 || (data.email is string && data.email.size() > 0))
+        && data.role in ['pharmacy', 'warehouse', 'admin']
+        && data.status in ['active', 'disabled', 'pending', 'rejected'];
+    }
+
+    function validPharmacySchema(data) {
+      return isValidNonEmptyString(data.name, 150)
+        && data.phone is string && data.phone.size() <= 30
+        && data.status in ['active', 'disabled', 'pending', 'rejected', 'deleted'];
+    }
+
+    function validWarehouseSchema(data) {
+      return isValidNonEmptyString(data.name, 150)
+        && isValidNonEmptyString(data.phone, 30)
+        && data.status in ['active', 'disabled', 'pending', 'rejected', 'deleted'];
+    }
+
+    function validProductSchema(data) {
+      return isValidNonEmptyString(data.sellerPharmacyId, 120)
+        && isValidNonEmptyString(data.name, 200)
+        && data.quantity is number && data.quantity >= 0
+        && data.sellingPrice is number && data.sellingPrice > 0
+        && data.status in ['available', 'paused', 'sold_out', 'deleted'];
+    }
+
+    function validCosmeticSchema(data) {
+      return isValidNonEmptyString(data.name, 200)
+        && data.quantity is number && data.quantity >= 0
+        && data.netPrice is number && data.netPrice >= 0;
+    }
+
+    function validOrderSchema(data) {
+      return isValidNonEmptyString(data.orderId, 120)
+        && isValidNonEmptyString(data.buyerPharmacyId, 120)
+        && data.items is list && data.items.size() > 0 && data.items.size() <= 200
+        && data.total is number && data.total >= 0
+        && data.status in [
+          'pending', 'confirmed', 'received', 'processing',
+          'invoiced', 'shipping', 'delivered', 'completed',
+          'rejected', 'error', 'cancelled'
+        ];
+    }
+
+    // --- Users Collection ---
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated()
+        && validUserSchema(request.resource.data)
+        && (
+          request.resource.data.role != 'admin'
+          || isPlatformAdminEmail()
+          || (userId == 'user-admin' && request.resource.data.email == 'ahmedbokybokbok@gmail.com')
+        );
+      allow update: if isAuthenticated()
+        && validUserSchema(request.resource.data)
+        && (
+          request.resource.data.role == resource.data.role
+          || isPlatformAdminEmail()
+        );
+      allow delete: if isAuthenticated() && userId != 'user-admin';
+    }
+
+    // --- Pharmacies Collection ---
+    match /pharmacies/{pharmacyId} {
+      allow read: if isAuthenticated();
+      allow create, update: if isAuthenticated() && validPharmacySchema(request.resource.data);
+      allow delete: if isAuthenticated();
+    }
+
+    // --- Warehouses Collection ---
+    match /warehouses/{warehouseId} {
+      allow read: if isAuthenticated();
+      allow create, update: if isAuthenticated() && validWarehouseSchema(request.resource.data);
+      allow delete: if isAuthenticated();
+    }
+
+    // --- Warehouse Products Collection (Orga Synced) ---
+    match /warehouseProducts/{productId} {
+      allow read: if isAuthenticated();
+      allow create, update: if isAuthenticated()
+        && isValidNonEmptyString(request.resource.data.warehouseId, 120)
+        && request.resource.data.quantity is number && request.resource.data.quantity >= 0;
+      allow delete: if isAuthenticated();
+    }
+
+    // --- Stagnant / Pharmacy Products Collection ---
+    match /products/{productId} {
+      allow read: if isAuthenticated();
+      allow create, update: if isAuthenticated() && validProductSchema(request.resource.data);
+      allow delete: if isAuthenticated();
+    }
+
+    // --- Orders Collection ---
+    match /orders/{orderId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && validOrderSchema(request.resource.data);
+      allow update: if isAuthenticated()
+        && validOrderSchema(request.resource.data)
+        && request.resource.data.buyerPharmacyId == resource.data.buyerPharmacyId;
+      allow delete: if isAuthenticated();
+    }
+
+    // --- Order Groups Collection ---
+    match /orderGroups/{groupId} {
+      allow read: if isAuthenticated();
+      allow create, update: if isAuthenticated()
+        && isValidNonEmptyString(request.resource.data.buyerPharmacyId, 120)
+        && request.resource.data.totalAmount is number && request.resource.data.totalAmount >= 0;
+      allow delete: if isAuthenticated();
+    }
+
+    // --- Integration Connections Collection ---
+    match /integrationConnections/{connId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    // --- Sync Logs Collection ---
+    match /syncLogs/{logId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    // --- Invoices Collection ---
+    match /invoices/{invoiceId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    // --- Carts Collection ---
+    match /carts/{cartId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    // --- Cosmetics Collection ---
+    match /cosmetics/{cosmeticId} {
+      allow read: if isAuthenticated();
+      allow create, update: if isAuthenticated() && validCosmeticSchema(request.resource.data);
+      allow delete: if isAuthenticated();
+    }
+
+    // --- Test Connection Document (read-only health probe) ---
+    match /test/{docId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // --- System Maintenance & Periodic Cleanup Lock ---
+    match /system_maintenance/{docId} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated()
+        && request.resource.data.totalDeleted is number
+        && request.resource.data.totalDeleted >= 0;
+    }
+
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

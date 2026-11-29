@@ -1,0 +1,6 @@
+{
+  "name": "سوق الأدوية",
+  "description": "منصة وسيطة بين الصيدليات لتبادل الرواكد وشراء الأدوية من المخازن ومقارنة الأسعار مع ربط أنظمة Orga Soft ERP",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

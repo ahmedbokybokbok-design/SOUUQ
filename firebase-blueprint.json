@@ -1,0 +1,268 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile with pharmacy association, warehouse association, or admin role",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Unique user identifier" },
+        "name": { "type": "string", "maxLength": 100, "description": "Responsible person name" },
+        "phone": { "type": "string", "pattern": "^[0-9+ ]{8,20}$", "description": "Contact phone number" },
+        "role": { "type": "string", "enum": ["pharmacy", "warehouse", "admin"], "description": "Account role" },
+        "pharmacyId": { "type": "string", "description": "Associated pharmacy ID if role is pharmacy" },
+        "warehouseId": { "type": "string", "description": "Associated warehouse ID if role is warehouse" },
+        "address": { "type": "string", "maxLength": 250, "description": "Detailed address" },
+        "governorate": { "type": "string", "maxLength": 50, "description": "Governorate in Egypt" },
+        "area": { "type": "string", "maxLength": 50, "description": "Area or district" },
+        "status": { "type": "string", "enum": ["active", "disabled"], "description": "Account status" },
+        "createdAt": { "type": "string", "description": "Creation timestamp" }
+      },
+      "required": ["userId", "name", "phone", "role", "status", "createdAt"]
+    },
+    "Pharmacy": {
+      "title": "Pharmacy",
+      "description": "Registered pharmacy organization profile",
+      "type": "object",
+      "properties": {
+        "pharmacyId": { "type": "string", "description": "Unique pharmacy ID" },
+        "name": { "type": "string", "maxLength": 120, "description": "Pharmacy trade name" },
+        "ownerName": { "type": "string", "maxLength": 100, "description": "Owner / responsible pharmacist" },
+        "phone": { "type": "string", "pattern": "^[0-9+ ]{8,20}$", "description": "Pharmacy contact phone" },
+        "governorate": { "type": "string", "maxLength": 50, "description": "Governorate" },
+        "area": { "type": "string", "maxLength": 50, "description": "City or district" },
+        "address": { "type": "string", "maxLength": 250, "description": "Physical street address" },
+        "status": { "type": "string", "enum": ["active", "disabled", "pending", "rejected"], "description": "Account state" },
+        "createdAt": { "type": "string", "description": "Registration date" }
+      },
+      "required": ["pharmacyId", "name", "ownerName", "phone", "governorate", "area", "address", "status", "createdAt"]
+    },
+    "Warehouse": {
+      "title": "Warehouse",
+      "description": "Pharmaceutical warehouse or distribution company profile",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique warehouse ID" },
+        "name": { "type": "string", "maxLength": 150, "description": "Warehouse / Company commercial name" },
+        "phone": { "type": "string", "pattern": "^[0-9+ ]{8,20}$", "description": "Warehouse phone number" },
+        "address": { "type": "string", "maxLength": 250, "description": "Physical location address" },
+        "governorate": { "type": "string", "maxLength": 50, "description": "Governorate" },
+        "area": { "type": "string", "maxLength": 50, "description": "District or zone" },
+        "status": { "type": "string", "enum": ["active", "disabled", "pending"], "description": "Operational status" },
+        "integrationType": { "type": "string", "enum": ["orgasoft", "api", "mock"], "description": "ERP integration adapter type" },
+        "createdAt": { "type": "string", "description": "Registration date" }
+      },
+      "required": ["id", "name", "phone", "address", "status", "integrationType", "createdAt"]
+    },
+    "WarehouseProduct": {
+      "title": "WarehouseProduct",
+      "description": "Medicine item synced from Orga local ERP for a specific warehouse",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Composite or unique record ID" },
+        "warehouseId": { "type": "string", "description": "Warehouse identifier" },
+        "warehouseName": { "type": "string", "description": "Warehouse name" },
+        "productCode": { "type": "string", "description": "Unique Orga ERP product code" },
+        "barcode": { "type": "string", "description": "Standard GTIN or commercial barcode" },
+        "name": { "type": "string", "maxLength": 150, "description": "Trade / generic drug name" },
+        "companyName": { "type": "string", "maxLength": 100, "description": "Pharmaceutical manufacturer company" },
+        "unit": { "type": "string", "maxLength": 50, "description": "Packaging unit (e.g. 24 tab, bottle)" },
+        "quantity": { "type": "number", "description": "Available stock quantity in Orga ERP" },
+        "sellingPrice": { "type": "number", "description": "Official retail price in EGP" },
+        "discount": { "type": "number", "description": "Warehouse discount percentage to pharmacy" },
+        "netPrice": { "type": "number", "description": "Net wholesale purchase price after discount" },
+        "status": { "type": "string", "enum": ["available", "out_of_stock", "paused"], "description": "Stock status" },
+        "lastUpdatedAt": { "type": "string", "description": "Last sync timestamp from Orga Gateway" }
+      },
+      "required": ["warehouseId", "productCode", "name", "quantity", "sellingPrice", "discount", "netPrice", "status", "lastUpdatedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Stagnant product offer posted by a specific pharmacy (P2P market)",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "description": "Unique offer ID" },
+        "sellerPharmacyId": { "type": "string", "description": "Pharmacy selling the offer" },
+        "sellerPharmacyName": { "type": "string", "description": "Pharmacy name for display" },
+        "name": { "type": "string", "maxLength": 150, "description": "Item trade/generic name" },
+        "imageUrl": { "type": "string", "description": "Product visual photo URL" },
+        "category": { "type": "string", "enum": ["medicines", "cosmetics", "supplies", "stagnant", "deals"], "description": "Classification" },
+        "quantity": { "type": "number", "description": "Available stock quantity" },
+        "originalPrice": { "type": "number", "description": "Original retail price before discount" },
+        "sellingPrice": { "type": "number", "description": "Offered selling price" },
+        "discount": { "type": "number", "description": "Calculated discount percentage" },
+        "notes": { "type": "string", "maxLength": 500, "description": "Offer description / condition notes" },
+        "status": { "type": "string", "enum": ["available", "paused", "sold_out", "deleted"], "description": "Offer status" },
+        "createdAt": { "type": "string", "description": "Date created" }
+      },
+      "required": ["productId", "sellerPharmacyId", "name", "category", "quantity", "sellingPrice", "status", "createdAt"]
+    },
+    "Cart": {
+      "title": "Cart",
+      "description": "User shopping cart holding draft order items",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Cart owner user ID" },
+        "items": { "type": "array", "description": "List of selected items" }
+      },
+      "required": ["userId", "items"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Discrete order partitioned by seller (warehouse or pharmacy)",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "description": "Unique human-readable order identifier" },
+        "purchaseGroupId": { "type": "string", "description": "Shared purchase group identifier across multi-vendor cart" },
+        "buyerPharmacyId": { "type": "string", "description": "Purchasing pharmacy ID" },
+        "buyerPharmacyName": { "type": "string", "description": "Purchasing pharmacy name" },
+        "buyerPhone": { "type": "string", "description": "Buyer contact phone" },
+        "buyerAddress": { "type": "string", "description": "Delivery address" },
+        "warehouseId": { "type": "string", "description": "Fulfilling warehouse ID if bought from warehouse" },
+        "sellerPharmacyId": { "type": "string", "description": "Fulfilling pharmacy ID if bought from another pharmacy" },
+        "sellerPharmacyName": { "type": "string", "description": "Vendor name" },
+        "items": { "type": "array", "description": "Ordered item entries with productCode, quantities, prices" },
+        "subtotal": { "type": "number", "description": "Gross subtotal in EGP" },
+        "discount": { "type": "number", "description": "Total discount in EGP" },
+        "netTotal": { "type": "number", "description": "Net payable total in EGP" },
+        "total": { "type": "number", "description": "Final total amount" },
+        "status": { "type": "string", "enum": ["pending", "received", "processing", "invoiced", "shipping", "delivered", "completed", "rejected", "error", "cancelled"], "description": "Order lifecycle status" },
+        "integrationStatus": { "type": "string", "enum": ["not_applicable", "pending", "synced", "error"], "description": "Status of sync with Orga ERP" },
+        "invoiceId": { "type": "string", "description": "Official Orga invoice ID reference" },
+        "invoiceNumber": { "type": "string", "description": "Human-readable Orga invoice number" },
+        "errorCode": { "type": "string", "description": "Integration failure error code if any" },
+        "errorMessage": { "type": "string", "description": "Integration failure message if any" },
+        "lastAttemptAt": { "type": "string", "description": "Timestamp of last Orga integration attempt" },
+        "idempotencyKey": { "type": "string", "description": "Unique idempotency token preventing duplicate Orga invoices" },
+        "deliveryNotes": { "type": "string", "maxLength": 500, "description": "Delivery notes" },
+        "createdAt": { "type": "string", "description": "Timestamp created" },
+        "confirmedAt": { "type": "string", "description": "Timestamp confirmed" }
+      },
+      "required": ["orderId", "buyerPharmacyId", "items", "subtotal", "netTotal", "status", "createdAt"]
+    },
+    "OrderGroup": {
+      "title": "OrderGroup",
+      "description": "Multi-vendor checkout session grouping multiple warehouse and pharmacy orders",
+      "type": "object",
+      "properties": {
+        "purchaseGroupId": { "type": "string", "description": "Unique purchase group identifier" },
+        "buyerPharmacyId": { "type": "string", "description": "Buyer pharmacy ID" },
+        "orderIds": { "type": "array", "description": "List of discrete order IDs generated in this purchase" },
+        "totalAmount": { "type": "number", "description": "Combined net total across all partitioned orders" },
+        "createdAt": { "type": "string", "description": "Timestamp created" }
+      },
+      "required": ["purchaseGroupId", "buyerPharmacyId", "orderIds", "totalAmount", "createdAt"]
+    },
+    "IntegrationConnection": {
+      "title": "IntegrationConnection",
+      "description": "Connection health and telemetry for local Orga ERP gateways",
+      "type": "object",
+      "properties": {
+        "warehouseId": { "type": "string", "description": "Warehouse ID" },
+        "type": { "type": "string", "enum": ["orgasoft", "api", "mock"], "description": "Integration adapter type" },
+        "status": { "type": "string", "enum": ["connected", "syncing", "disconnected", "error"], "description": "Real-time connection status" },
+        "lastSyncAt": { "type": "string", "description": "Timestamp of last successful inventory sync" },
+        "lastHeartbeatAt": { "type": "string", "description": "Timestamp of last gateway heartbeat ping" }
+      },
+      "required": ["warehouseId", "type", "status", "lastSyncAt", "lastHeartbeatAt"]
+    },
+    "SyncLog": {
+      "title": "SyncLog",
+      "description": "Audit log for inventory and invoice sync events with Orga ERP",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique sync log ID" },
+        "warehouseId": { "type": "string", "description": "Warehouse ID" },
+        "type": { "type": "string", "description": "Sync operation type (inventory_sync, stock_check, invoice_write)" },
+        "status": { "type": "string", "enum": ["started", "completed", "failed"], "description": "Execution status" },
+        "startedAt": { "type": "string", "description": "Start timestamp" },
+        "completedAt": { "type": "string", "description": "Completion timestamp" },
+        "recordsProcessed": { "type": "number", "description": "Count of items or orders processed" },
+        "errorMessage": { "type": "string", "description": "Failure details if status is failed" }
+      },
+      "required": ["id", "warehouseId", "type", "status", "startedAt"]
+    },
+    "Invoice": {
+      "title": "Invoice",
+      "description": "Official invoice reference emitted by the local Orga ERP system",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "description": "Associated platform order ID" },
+        "warehouseId": { "type": "string", "description": "Issuing warehouse ID" },
+        "invoiceId": { "type": "string", "description": "Internal Orga ERP invoice UUID" },
+        "invoiceNumber": { "type": "string", "description": "Official commercial invoice code generated by Orga" },
+        "invoiceDate": { "type": "string", "description": "Issuance date from Orga ERP" },
+        "total": { "type": "number", "description": "Invoice net monetary total" },
+        "status": { "type": "string", "enum": ["issued", "draft", "pending", "cancelled"], "description": "Official invoice status" },
+        "createdAt": { "type": "string", "description": "Record creation timestamp" }
+      },
+      "required": ["orderId", "warehouseId", "invoiceId", "invoiceNumber", "invoiceDate", "total", "status", "createdAt"]
+    },
+    "SystemMaintenance": {
+      "title": "SystemMaintenance",
+      "description": "Metadata and lock state for periodic automated database cleanup",
+      "type": "object",
+      "properties": {
+        "lastRunAt": { "type": "string", "description": "Timestamp of last completed cleanup cycle" },
+        "lastTriggeredBy": { "type": "string", "description": "User or role that triggered the cleanup" },
+        "lockUntil": { "type": "number", "description": "Epoch ms distributed lock preventing concurrent cleanup storms" },
+        "deletedProducts": { "type": "number", "description": "Expired or deleted products purged in last run" },
+        "deletedOrders": { "type": "number", "description": "Old terminal orders purged in last run" },
+        "deletedOrderGroups": { "type": "number", "description": "Old order groups purged in last run" },
+        "deletedSyncLogs": { "type": "number", "description": "Old sync logs purged in last run" },
+        "deletedCarts": { "type": "number", "description": "Stale or empty carts purged in last run" },
+        "totalDeleted": { "type": "number", "description": "Total documents cleaned in last run" }
+      },
+      "required": ["lastRunAt", "totalDeleted"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profile with associated pharmacy or warehouse and authorization role"
+    },
+    "/pharmacies/{pharmacyId}": {
+      "schema": "Pharmacy",
+      "description": "Registered pharmacies in the marketplace"
+    },
+    "/warehouses/{warehouseId}": {
+      "schema": "Warehouse",
+      "description": "Registered pharmaceutical warehouses and distributors"
+    },
+    "/warehouseProducts/{productId}": {
+      "schema": "WarehouseProduct",
+      "description": "Medicine stock catalog synced from corporate Orga ERP servers"
+    },
+    "/products/{productId}": {
+      "schema": "Product",
+      "description": "Product offers posted by member pharmacies (stagnant stock exchange)"
+    },
+    "/carts/{userId}": {
+      "schema": "Cart",
+      "description": "Transient shopping cart items per user"
+    },
+    "/orders/{orderId}": {
+      "schema": "Order",
+      "description": "Orders partitioned by vendor and integrated with Orga ERP"
+    },
+    "/orderGroups/{purchaseGroupId}": {
+      "schema": "OrderGroup",
+      "description": "Checkout groups linking multiple sub-orders across warehouses"
+    },
+    "/integrationConnections/{warehouseId}": {
+      "schema": "IntegrationConnection",
+      "description": "Health status of local Orga ERP gateways"
+    },
+    "/syncLogs/{logId}": {
+      "schema": "SyncLog",
+      "description": "Historical audit logs of sync runs and Orga communication"
+    },
+    "/invoices/{invoiceDocId}": {
+      "schema": "Invoice",
+      "description": "References to official invoices issued by local Orga ERP systems"
+    },
+    "/system_maintenance/{docId}": {
+      "schema": "SystemMaintenance",
+      "description": "Periodic automated database cleanup coordination and summary logs"
+    }
+  }
+}
